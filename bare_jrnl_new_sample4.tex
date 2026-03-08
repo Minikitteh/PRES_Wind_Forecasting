@@ -1,0 +1,411 @@
+\documentclass[lettersize,journal]{IEEEtran}
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+% updated with editorial comments 8/9/2021
+
+
+
+\begin{document}
+
+
+\title{Deep Learning Neural Network Approach For Wind Power Forecasting}
+
+\author{Paras Mandal,~\IEEEmembership{Senior Member,~IEEE}, Yamel Hernandez,~\IEEEmembership{Student Member,~IEEE} %<-this % stops a space
+
+
+
+
+      
+\thanks{P. Mandal \& Yamel Hernandez is with Power and Renewable Energy ´
+Systems (PRES) Lab. within the Department of Electrical and Computer
+Engineering, The University of Texas at El Paso, TX 79968, USA (e-mail:
+ pmanda@utep.edu; yhernandez2@miners.utep.edu)}}% %<-this % stops a space
+
+
+% The paper headers
+\markboth{Journal May~2022}%
+{Shell \MakeLowercase{\textit{et al.}}: Neural Network Approach for Wind Power Forecasting}
+
+%\IEEEpubid{0000--0000/00\$00.00~\copyright~2021 IEEE}
+% Remember, if you use this you must call \IEEEpubidadjcol in the second
+% column for its text to clear the IEEEpubid mark.
+
+
+
+
+
+\maketitle
+
+\begin{abstract}
+This document presents a prediction approach based on deep learning ensemble for 10-min ahead wind power forecasting, where the look-ahead prediction period is 1hr, 3hrs, 6hrs, and 12hrs. The proposed approach looks into several individual and hybrid models, such as Dense Neural Networks (DNN), Convolutional Neural Networks (CNN), Long-Short Term Memory (LSTM) and their hybrid networks such as LSTM+DNN, CNN+LSTM, and CNN+DNN. Historical wind speed and wind power are essential inputs to our appraches. The fist approach being an indirect approach where compare results from K-Nearest Neighbors (KNN) and Support Vector Machine (SVM) to feed as input to the proposed hybrid network. The proposed hybrid network comes from the second approach, the direct approach. In the Direct approach, several models are compared to come up with the proposed model for the indirect approach.
+%% EXPAND ACCORDING TO DR. MANDALS FEEDBACK
+\end{abstract}
+
+\begin{IEEEkeywords}
+Convolutional Neural Networks, Deep Learning, Ensemble Learning, Hybrid Deep Neural Network, Long Short-Term Memory Networks, K-Nearest Neighbors, Support Vector Machine, Wind Power Forecasting.
+\end{IEEEkeywords}
+
+
+
+
+
+\section{Introduction}
+%% EXPAND INTRODUCTION
+%%ADD BACKGROUND MORE IMPORTANCE OF DEEP LEARNING
+There has been an increase for integration of renewable energy into the power grid. This increase offers grid decarbonization, increase in grid efficiency \& reliability, and more. This includes wind power. Wind power relies heavily on weather conditions and its output power is highly volatile \cite{dan}. The output power presents various challenges to power systems as well as forecasting. Forecasting plays a fundamental role in determining future demands and possible events. For example, if one can predict electricity demand due to supply shortage and different trends they can make preparations to generate more power. This is important because it can save people resources, time, money, etc., as well as minimize the effect of negative events happening in the future. There are different types of variables for different types of forecasting models that can be narrowed down into two categories, datetime and numeric data, they contribute to the prediction of the forecast. These attributes can be a wide range of things, for example if we were to forecast population over a period of time, these factors would be historical birth rate, current population, demographic population trends, and more. For Wind Power Forecasting, our input parameters will consist of historical wind speed and wind power to predict future trends in wind power. There exists several wind power forecasting techniques, however there is a need to refine these techniques to develop a more accurate forecasting technique to facilitate the integration of wind power into the grid.
+
+%Deep learning models for Wind power forecasting
+Originally time series forecasting was dominated by linear methods due to their simplicity and effectiveness, more recently deep learning models have been used for forecasting \cite{nnf}. In ``Neural Networks in Business Time Series Forecasting'' \cite{nnf} they were able to conclude that neural networks perform better than traditional models when forecast horizons were relatively short and that the evaluation of them using different loss functions e.g. RMSE, MAE \& MAPE found that they were less sensitive to different variations of them. %specify what them is%
+Additionally it has been found that Long Short-Term Memory (LSTM) and Convolutional Neural Networks (CNN) \cite{dan} can achieve low loss errors. These ensemble methods can also be optimized and geared towards the data to produce better results \cite{optim}, by reducing penalties, changing layer parameters, adjusting learning rates, and more. Optimizing the models can help alleviate errors in accuracies so less of the data won't overfit. Many of these models are prone to extensive overfitting in the training phase that will affect the overall accuracies of the models. Therefore one of the practices implemented were optimizing the models to see how they will affect the overall product of the data.
+
+The implementation of ensemble models for forecasting hasn't been entirely studied in regards to power system forecasting. The work described in this paper will explore and contribute to developing and combining new methods to further improve ensemble based forecasting, through wind power forecasting (10-minute ahead) on different horizons such as 1hr, 3hr, 6hr etc. There will be three main types of ensemble models used in this paper; Dense Neural Network (DNN), Convolutional Neural Network (CNN), Long Short-Term Memory (LSTM), and their combinations LSTM+DNN, LSTM+CNN, \& CNN+DNN. The advantages of these proposed models will go over existing deep learning techniques previously used in different literatures; training individual models before combining the models for increased understanding on their fundamentals, using different optimization techniques to lower risk of overfitting and increase accuracies, and use feature extraction to simplify signal of the data. 
+
+%fix this section once paper is completed%
+The paper is structured as the following: Section II describes the dataset, Section III goes over the proposed models for forecasting, Section IV consists of the results produced, and Section IV closes with our conclusion and findings for future works.
+
+
+\section{Data Description}
+The dataset used for the wind power training and testing for the proposed models were acquired from a windmill  from 2004. The data from the windmill was recorded in 10 minute intervals for the whole year of 2004. The features of the data include ``Average Windspeed'' in the format of $m/s$ and ``Wind Power'' in $MW$, along with the timestamp for the specific interval. Figure one shows this data graphically, orange is wind speed \& blue is wind power. The wind power capacity for this dataset is $450 MW$. We prepared the data by first separating them according to seasonality e.g. summer, fall, winter, \& spring. Once prepared, we standardize the data using the generic formula: $value - mean / standard deviation$. From the standardized data we feed it into Principal Component Analysis (PCA) function to cast onto the ensemble models.
+
+  \begin{figure}[h!]
+  \centering
+  \includegraphics[scale=0.7]{windp.PNG}
+  \caption{Wind Power}
+  \label{fig: Wind Power}
+  \end{figure} 
+
+
+\subsection{Principal Component Analysis}
+Due to the nature of the data having many contributing factors it is non-stationary. There are many underlying reasons that may cause this, e.g. like unexpected weather events, varying demands for power generation, maintenance on systems etc., thus causing the signal of data to become more non-stationary. To help us minimize the disorderly signal of information we will apply feature engineering that will help us extract and use important features to minimize the chaotic attributes of our data. Before we develop our proposed model, the method that will be used is Principal Component Analysis (PCA) \cite{pca} for feature engineering. PCA is an unsupervised technique that orders features in order of their importance and uses up to the desired specified number of them. The following are steps to perform PCA:
+
+\begin{enumerate}
+    \item Standardization
+    \item Covarience Matrix Multiplication
+    \item Compute Eigenvectors \& Eigenvalues
+    \item Feature Vector
+    \item Recast the Data
+\end{enumerate}
+
+In step 1, standardizing the data will ensure that it will maximize the variance of the data to make sure that each variable contributes equally to the analysis. Standardization is done by applying $value-mean/standard deviation$ to the dataset. Step 2 is done to establish if there is any relationship between the variables, if they are correlated positively or inversely related (negatively). The goal for step 3 is to determine the fundamental aspects of the data for reduction by accounting for the largest variance. It orders the eigenvalues and eigenvectors from highest to lowest, resulting in order of significance. Step 4 will dictate how much of the data will be kept or discarded. This is also known as choosing your N-Components. Lastly in step 5, we recast the data, which it reorients it by using the following: $Finalized Data = transpose feature vector * transpose original standardized data$. Figure 2 shows the flowchart of PCA for summarization.
+
+  \begin{figure}[h!]
+  \centering
+  \includegraphics[scale=0.6]{pca.png}
+  \caption{PCA Flowchart}
+  \label{fig: PCA Flowchart}
+  \end{figure} 
+
+
+By using this method to transform the signal of our data, we can then prepare it for forecasting. This was implemented using the scikit-learn library for PCA. Once our data is prepared we will conduct our model implementation and analysis. 
+
+
+\section{Proposed Deep Learning Ensemble Models}
+We used two different approaches for coming up with our ensemble technique. The first approach consisted of an indirect approach. In the indirect approach framework involves two stages. Our first stage uses K-Nearest Neighbor (KNN) and Support Vector Machine (SVR). The second stage feeds the output from the first stage to our proposed model (LSTM+DNN). The proposed model is constructed based on our second approach, the direct approach. In the direct approach we compare various models to see which will outperform the others. The models tested were, Dense Neural Network (DNN), Convolutional Neural Network (CNN), Long Short-Term Memory (LSTM), and their combinations LSTM+DNN, LSTM+CNN, \& CNN+DNN. LSTM+DNN had the lowest error, therefore it was chosen as our proposed model for the indirect method. The next Figure 3 and Figure 4 show the flow of these two approaches.
+
+  \begin{figure*}[h!]
+  \centering
+  \includegraphics[scale=0.56]{indirect.PNG}
+  \caption{Indirect Flowchart}
+  \label{fig: Indirect Flowchart}
+  \end{figure*} 
+  
+  
+  \begin{figure*}[h!]
+  \centering
+  \includegraphics[scale=0.56]{direct.PNG}
+  \caption{Direct Flowchart}
+  \label{fig: Direct Flowchart}
+  \end{figure*} 
+
+
+\subsection{Models}
+Long Short-Term Memory (LSTM) is a type of Recurrent Neural Network Model (RNN) that processes entire sequences of data and minimizes the vanishing gradient problem found in typical RNN models. This model is good for time series forecasting because they are able to model long-term dependencies. Dense Neural Network (DNN) works in a sense like %try not to use like maybe use similar%
+trial and error, the more data that is fed to it the better it is at minimizing the error and making correct predictions. This model can also be implemented with other neural network models to create a hybrid model. Convolutional Neural Networks (CNN), although traditionally used for image classification, it can also be used for forecasting. This model typically is more accurate than other common machine learning techniques. A disadvantage of this model is that they are complex due to their nature and can cause performance issues if not implemented properly. By combining LSTM and DNN we will be able to compensate for some of the disadvantages of these models, that include overfitting and differentiating important features of the data; we will be able to create a model that models long term dependencies with higher accuracies in its prediction thus creating a strong candidate model for better load forecasting.
+
+\subsection{Training \& Optimization}
+We first trained the models based on our seasonality data to get an idea of how the models perform and then attempt to optimize them to see improvement and contribution of convergence criteria. These models we optimized by hyperparameter optimization by tuning the number of epochs, tuning the learning rate, tuning the batch size, and by changing the way we trained the data. The epcohs tested were 50, 100, 150, and 200 and the learning rates tested were 0.0001, 0.001, 0.01, and 0.1. the models were using the previous 3hrs, two weeks and the previous month, resulting with the previous 3 hrs yielding the best results. After we trained and optimized our models we were able to forecast the data for the next 1hr, 3hrs, 6hrs, 12hrs and 24hrs.
+
+
+\subsection{Accuracy Measures}
+We focused on using primarily Mean Absolute Percentage Error (MAPE) to better visualize how our models were behaving. The MAPE definition was retrieved from ``A Hybrid Intelligent Model for Deterministic and Quantile Regression Approach for Probabilistic Wind Power Forecasting'' \cite{mape} and can be definede as the following formula:
+
+\begin{equation}
+    MAPE = \frac{1}{N}  \sum_{i=1}^{N} \frac{|WP_i^a - WP_i^f|}{\overline{WP}_i^{a,N}} \times 100 \%
+\end{equation}
+
+\begin{equation}
+    \overline{WP}_i^{a,N} = \frac{1}{N} {\sum_{i=1}^{N} WP_i^a}
+\end{equation}
+
+The definitions for each variables are \cite{mape}: 
+\begin{itemize}
+\item N is the total number of data points
+\item $WP_i^a$ is the actual wind power
+\item $i$ is the hour
+\item $\overline{WP}_i^{a,N}$ is the average true wind power for the Nth hour
+\end{itemize}
+
+
+\section{Simulation Results and Discussion}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%  DIRECT APPROACH TABLES %%%%%%%%%%%%%%%%%%
+
+Below are the simulated results of the data. Table I presents the performance of the Direct Approach method applied over a one-hour look ahead period across the seasons. The best MAPE ranges occur on the hybrid model for LSTM+DNN, demonstrating the success of combining the networks for improved forecasts in wind power.
+
+\begin{table}[h!]
+\begin{center}
+\begin{tabular}{ |c|c|c|c|c|c| } 
+ \hline
+ Model & Winter & Spring & Summer & Fall\\ 
+ \hline
+ LSTM & 5.66 & 6.17 & 7.00 & 6.42 \\ 
+ \hline
+ DNN &  6.25 & 6.33 & 5.96 & 6.80 \\
+ \hline
+ CNN &  6.67 & 6.28 & 7.23 & 5.63 \\
+ \hline
+ LSTM+DNN & 5.87 & 6.17 & 7.02 & 5.90 \\
+ \hline
+ LSTM+CNN & 6.60 & 6.57 & 7.74 & 7.23 \\
+ \hline
+ CNN+DNN &  5.85 & 6.90 & 8.10 & 5.85 \\
+ \hline
+ 
+\end{tabular}
+
+\hfill
+\caption{ 10-min ahead WIND POWER forecast for next 1-hour horizon under DIRECT APPROACH.}
+\end{center}
+\end{table}
+
+
+
+
+Table II branches off of Table I, except the look-ahead period changes to three-hours across the seasons.
+The LSTM+DNN model remains resulting as the model with the lowest MAPE in this case. Table III results the same as Table I and Table II. Overall in the Direct Approach we were able to discover that the hybrid model, LSTM+DNN, would be the best choice model to use for the second stage of the Indirect Approach.
+
+
+\begin{table}[h!]
+\begin{center}
+\begin{tabular}{ |c|c|c|c|c| } 
+ \hline
+ Model & Winter & Spring & Summer & Fall\\ 
+ \hline
+ LSTM & 10.46 & 6.65 & 9.29 & 10.68 \\ 
+ \hline
+ DNN  & 12.13 & 9.15 & 11.94 & 12.26 \\
+ \hline
+ CNN & 11.81 & 9.14 & 11.66 & 12.03 \\
+ \hline
+ LSTM+DNN  & 9.29 & 4.59 & 7.65 & 8.96 \\
+ \hline
+ LSTM+CNN & 11.14 & 8.00 & 10.33 & 11.03 \\
+ \hline
+ CNN+DNN & 10.08 & 5.60 & 8.30 & 10.23 \\
+ \hline
+\end{tabular}
+
+\hfill
+\caption{ 10-min ahead WIND POWER forecast for next 3-hour horizon under DIRECT APPROACH.}
+\end{center}
+\end{table}
+
+
+\begin{table}[h!]
+\begin{center}
+\begin{tabular}{ |c|c|c|c|c| } 
+ \hline
+ Model & Winter & Spring & Summer & Fall\\ 
+ \hline
+ LSTM & 13.06 & 14.37 & 17.00 & 16.85 \\ 
+ \hline
+ DNN & 13.69 & 14.48 & 16.58 & 16.55 \\
+ \hline
+ CNN & 13.48 & 14.35 & 16.45 & 16.45 \\
+ \hline
+ LSTM+DNN & 8.22 & 10.76 & 13.55 & 14.79 \\
+ \hline
+ LSTM+CNN & 13.93 & 14.66 & 17.07 & 16.74 \\
+ \hline
+ CNN+DNN & 10.25 & 11.71 & 14.62 & 15.15 \\
+ \hline
+\end{tabular}
+
+\hfill
+\caption{ 10-min ahead WIND POWER forecast for next 6-hour horizon under DIRECT APPROACH.}
+\end{center}
+\end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%  INDIRECT APPROACH TABLES %%%%%%%%%%%%%%%%%%
+
+The following tables are the simulated results for the indirect approach . Table IV presents the performance of the Indirect Approach method applied over a one-hour look ahead period across the seasons. The best MAPE ranges occur on KNN model into the hybrid model. Similarly to Table V and Table VI.
+
+
+\begin{table}[h!]
+\begin{center}
+\begin{tabular}{ |c|c|c|c|c| } 
+ \hline
+ Model & Winter & Spring & Summer & Fall\\ 
+ \hline
+ KNN $\rightarrow$ LSTM+DNN & 6.30 & 5.61 & 6.44 & 6.42 \\ 
+ \hline
+ SVR $\rightarrow$ LSTM+DNN & 5.96 & 5.68 & 6.51 & 6.50 \\
+ \hline
+\end{tabular}
+
+\hfill
+\caption{ 10-min ahead WIND POWER forecast for next 1-hour horizon under INDIRECT APPROACH.}
+\end{center}
+\end{table}
+
+
+\begin{table}[h!]
+\begin{center}
+\begin{tabular}{ |c|c|c|c|c| } 
+ \hline
+ Model & Winter & Spring & Summer & Fall\\ 
+ \hline
+ KNN $\rightarrow$ LSTM+DNN & 9.07 & 7.79 & 7.65 & 10.13 \\ 
+ \hline
+ SVR $\rightarrow$ LSTM+DNN & 9.85 & 7.08 & 7.79 & 10.46 \\
+ \hline
+\end{tabular}
+
+\hfill
+\caption{ 10-min ahead WIND POWER forecast for next 3-hour horizon under INDIRECT APPROACH.}
+\end{center}
+\end{table}
+
+\begin{table}[h!]
+\begin{center}
+\begin{tabular}{ |c|c|c|c|c| } 
+ \hline
+ Model & Winter & Spring & Summer & Fall\\ 
+ \hline
+ KNN $\rightarrow$ LSTM+DNN & 15.87 & 14.31 & 14.79 & 16.15 \\  
+ \hline
+ SVR $\rightarrow$ LSTM+DNN & 14.08 & 14.66 & 14.62 & 16.24 \\
+ \hline
+\end{tabular}
+
+\hfill
+\caption{ 10-min ahead WIND POWER forecast for next 6-hour horizon under INDIRECT APPROACH.}
+\end{center}
+\end{table}
+
+
+\section{Conclusion}
+Wind speed directly impacts wind power forecasting and is becoming one of the leading resources for renewable energy. This paper explored deep learning models that would be appropriate for its prediction. We were able to use historical wind power data from 2004 to perform 10-minute ahead forecasting over different horizons throughout the seasons. Our results demonstrated that out of six different models, LSTM+DNN is suited for wind power forecasting due to its lower error rate. Hence, our hybrid model can not only be applied towards wind power forecasting but to other prediction problems as well. Our future work includes optimizing our data \& models more, and integrating other aspects into power system problems. 
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%
+
+
+
+\begin{thebibliography}{1}
+\bibliographystyle{IEEEtran}
+
+\bibitem{dan}
+D. A. Rosa de Jesús, P. Mandal, Y. -K. Wu and T. Senjyu, ``Deep Learning Ensemble Based New Approach for Very Short-Term Wind Power Forecasting,'' 2020 IEEE Power \& Energy Society General Meeting (PESGM), 2020, pp. 1-5, doi: 10.1109/PESGM41954.2020.9281473.
+
+\bibitem{WindFarm}
+R. M. Peri, P. Mandal, A. U. Haque and B. Tseng, ``Very short-term prediction of wind farm power: An advanced hybrid intelligent approach,'' 2015 IEEE Industry Applications Society Annual Meeting, 2015, pp. 1-8, doi: 10.1109/IAS.2015.7356795.
+
+\bibitem{WTmandal}
+Ashraf Ul Haque, Paras Mandal, Julian Meng \& Michael Negnevitsky (2015)
+``Wind speed forecast model for wind farm based on a hybrid machine learning algorithm, International Journal of Sustainable Energy'', 34:1, 38-51, DOI: 10.1080/14786451.2013.826224
+
+\bibitem{nnf}
+Zhao, L. (2009). ``Neural Networks In Business Time Series Forecasting: Benefits And Problems.'' Review of Business Information Systems (RBIS), 13(3). https://doi.org/10.19030/rbis.v13i3.4324
+
+\bibitem{optim}
+A. Stratigakos, A. Michiorri and G. Kariniotakis, ``A Value-Oriented Price Forecasting Approach to Optimize Trading of Renewable Generation,'' 2021 IEEE Madrid PowerTech, 2021, pp. 1-6, doi: 10.1109/PowerTech46648.2021.9494832.
+
+\bibitem{comparison}
+D. Shah, W. Campbell and F. H. Zulkernine, ``A Comparative Study of LSTM and DNN for Stock Market Forecasting,'' 2018 IEEE International Conference on Big Data (Big Data), 2018, pp. 4148-4155, doi: 10.1109/BigData.2018.8622462.
+
+\bibitem{pca}
+F. Song, Z. Guo and D. Mei, ``Feature Selection Using Principal Component Analysis,'' 2010 International Conference on System Science, Engineering Design and Manufacturing Informatization, 2010, pp. 27-30, doi: 10.1109/ICSEM.2010.14.
+
+\bibitem{lstm}
+C. Cui, M. He, F. Di, Y. Lu, Y. Dai and F. Lv, ``Research on Power Load Forecasting Method Based on LSTM Model,'' 2020 IEEE 5th Information Technology and Mechatronics Engineering Conference (ITOEC), 2020, pp. 1657-1660, doi: 10.1109/ITOEC49072.2020.9141684.
+
+%include resoureces for cnn & dnn
+\bibitem{cnn}
+A. Ryu, M. Ito, H. Ishii and Y. Hayashi, ``Preliminary Analysis of Short-term Solar Irradiance Forecasting by using Total-sky Imager and Convolutional Neural Network,''  2019 IEEE PES GTD Grand International Conference and Exposition Asia (GTD Asia), 2019, pp. 627-631, doi: 10.1109/GTDAsia.2019.8715984.
+
+\bibitem{dnn}
+A. Barve, V. Mohan Singh, S. Shrirao and M. Bedekar, ``Air Quality Index forecasting using parallel Dense Neural Network and LSTM cell'' in 2020 International Conference for Emerging Technology (INCET), 2020, pp. 1-4, doi: 10.1109/INCET49848.2020.9154069.
+
+
+\bibitem{mape}
+A. U. Haque, M. H. Nehrir and P. Mandal, ``A Hybrid Intelligent Model for Deterministic and Quantile Regression Approach for Probabilistic Wind Power Forecasting,'' in IEEE Transactions on Power Systems, vol. 29, no. 4, pp. 1663-1672, July 2014, doi: 10.1109/TPWRS.2014.2299801.
+
+\bibitem{blanch}
+Blanchard T, Samanta B. ``Wind speed forecasting using neural network'' Wind Engineering. 2020;44(1):33-48. doi:10.1177/0309524X19849846
+
+
+\bibitem{bokde}
+Bokde, N., Feijóo, A., Villanueva, D., Kulat, K. ``A Review on Hybrid Empirical Mode Decomposition Models for Wind Speed and Wind Power Prediction'' Energies 2019, 12, 254. https://doi.org/10.3390/en12020254
+
+\bibitem{vladmir}
+Vladimir M. Krasnopolsky, Michael S. Fox-Rabinovitz, ``Complex hybrid models combining deterministic and machine learning components for numerical climate modeling and weather prediction, Neural Networks,'' Volume 19, Issue 2, 2006, Pages 122-134, ISSN 0893-6080, https://doi.org/10.1016/j.neunet.2006.01.002.
+
+\bibitem{rf1}
+Pinter, G., Felde, I., Mosavi, A., Ghamisi, P., Gloaguen, R. ``COVID-19 Pandemic Prediction for Hungary; A Hybrid Machine Learning Approach.'' Mathematics 2020, 8, 890. https://doi.org/10.3390/math8060890
+
+\bibitem{rf2}
+10.	Aditya Grover, Ashish Kapoor, and Eric Horvitz. 2015. ``A Deep Hybrid Model for Weather Forecasting.'' In Proceedings of the 21th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '15). Association for Computing Machinery, New York, NY, USA, 379–386. https://doi.org/10.1145/2783258.2783275
+
+\bibitem{rf3}
+B. Tan, X. Ma, Q. Shi, M. Guo, H. Zhao and X. Shen, ``Ultra-short-term Wind Power Forecasting Based on Improved LSTM,'' 2021 6th International Conference on Power and Renewable Energy (ICPRE), 2021, pp. 1029-1033, doi: 10.1109/ICPRE52634.2021.9635314.
+
+\bibitem{rf4}
+M. Li, M. Yang, Y. Yu, P. Li, Z. Si and J. Yang, ``Wind Power Probabilistic Forecasting Based on Wind Correction Using Weather Research and Forecasting Model,'' 2020 IEEE 3rd Student Conference on Electrical Machines and Systems (SCEMS), 2020, pp. 619-624, doi: 10.1109/SCEMS48876.2020.9352362.
+
+\bibitem{rf5}
+X. Zheng, X. Qi, H. Liu, X. Liu and Y. Li, ``Deep Neural Network for Short-Term Offshore Wind Power Forecasting,''
+2018 OCEANS - MTS/IEEE Kobe Techno-Oceans (OTO), 2018, pp. 1-5, doi: 10.1109/OCEANSKOBE.2018.8559431.
+
+\bibitem{rf6}
+G. W. Chang, H. J. Lu, L. Y. Hsu and Y. Y. Chen, ``A hybrid model for forecasting wind speed and wind power generation,'' 2016 IEEE Power and Energy Society General Meeting (PESGM), 2016, pp. 1-5, doi: 10.1109/PESGM.2016.7742039.
+
+\bibitem{rf7}
+J. Wen et al., ``Short-term wind power forecasting based on lifting wavelet transform and SVM,'' 2012 Power Engineering and Automation Conference, 2012, pp. 1-4, doi: 10.1109/PEAM.2012.6612530.
+
+\bibitem{rf8}
+C. Surussavadee and W. Wu, ``A neural network-based wind forecasting model for wind power management in Northeastern Thailand,'' 2015 IEEE International Geoscience and Remote Sensing Symposium (IGARSS), 2015, pp. 3957-3960, doi: 10.1109/IGARSS.2015.7326691.
+
+\bibitem{rf9}
+M. Fahim, V. Sharma, T. -V. Cao, B. Canberk and T. Q. Duong, ``Machine Learning-Based Digital Twin for Predictive Modeling in Wind Turbines,'' in IEEE Access, vol. 10, pp. 14184-14194, 2022, doi: 10.1109/ACCESS.2022.3147602.
+
+
+
+
+
+
+\end{thebibliography}
+
+
+
+\vfill
+
+\end{document}
+
+
